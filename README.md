@@ -23,6 +23,8 @@ Tasks are kept in local component state, so they reset when the app restarts.
 You need Node.js 22.18 or later (22.x), 24.3 or later (24.x), or 26 and above.
 
 ```bash
+git clone https://github.com/AbdelrhmanElswah/chapter-one-task-manager.git
+cd chapter-one-task-manager
 npm install
 npm start
 ```
