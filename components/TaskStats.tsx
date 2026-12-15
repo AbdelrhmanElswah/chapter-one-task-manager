@@ -1,45 +1,67 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
+import { radius, spacing } from '../constants/theme';
 import { useColors } from '../hooks/useColors';
+import type { TaskStats as Stats } from '../lib/tasks';
+import { AppText } from './AppText';
 
-type Props = {
-  total: number;
-  completed: number;
-};
-
-export function TaskStats({ total, completed }: Props) {
+export function TaskStats({ total, active, completed, percent }: Stats) {
   const colors = useColors();
-  const percent = total ? Math.round((completed / total) * 100) : 0;
+  const fillStyle = useAnimatedStyle(() => ({ width: withTiming(`${percent}%`) }));
 
   return (
-    <View style={styles.container}>
-      <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-        Task Manager
-      </Text>
+    <View style={[styles.card, { backgroundColor: colors.hero }]}>
       <View style={styles.summary}>
-        <Text style={[styles.label, { color: colors.textMuted }]}>
+        <AppText variant="display" color="onHero">
+          {percent}%
+        </AppText>
+        <AppText color="heroMuted" style={styles.summaryText}>
           {total ? `${completed} of ${total} completed` : 'No tasks yet'}
-        </Text>
-        <Text style={[styles.label, { color: colors.primary }]}>{percent}%</Text>
+        </AppText>
       </View>
       <View
-        style={[styles.track, { backgroundColor: colors.track }]}
+        style={[styles.track, { backgroundColor: colors.heroTrack }]}
         accessible
         accessibilityRole="progressbar"
         accessibilityLabel="Completed tasks"
         accessibilityValue={{ min: 0, max: 100, now: percent }}
       >
-        <View style={[styles.fill, { backgroundColor: colors.primary, width: `${percent}%` }]} />
+        <Animated.View style={[styles.fill, { backgroundColor: colors.heroAccent }, fillStyle]} />
+      </View>
+      <View style={styles.counts}>
+        <Count label="Total" value={total} />
+        <Count label="Active" value={active} />
+        <Count label="Completed" value={completed} />
       </View>
     </View>
   );
 }
 
+function Count({ label, value }: { label: string; value: number }) {
+  return (
+    <View style={styles.count} accessible accessibilityLabel={`${label}: ${value}`}>
+      <AppText variant="title" color="onHero">
+        {value}
+      </AppText>
+      <AppText variant="caption" color="heroMuted">
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: { gap: 8 },
-  title: { fontSize: 30, fontWeight: '700' },
-  summary: { flexDirection: 'row', justifyContent: 'space-between' },
-  label: { fontSize: 15, fontWeight: '500' },
-  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 4 },
+  card: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.lg },
+  summary: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: spacing.md,
+  },
+  summaryText: { flexShrink: 1 },
+  track: { height: 8, borderRadius: radius.full, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.full },
+  counts: { flexDirection: 'row', gap: spacing.md },
+  count: { flex: 1 },
 });
